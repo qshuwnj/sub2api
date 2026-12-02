@@ -1,5 +1,12 @@
 <template>
-  <div class="flex min-w-0 flex-1 items-start justify-between gap-3">
+  <div
+    class="flex min-w-0 flex-1 items-start justify-between gap-3"
+    :class="highlight && [
+      'groupOptionItemHighlight',
+      platform === 'openai' && 'groupOptionItemGold',
+      selected && 'groupOptionItemSelected'
+    ]"
+  >
     <!-- Left: name + description -->
     <div
       class="flex min-w-0 flex-1 flex-col items-start"
@@ -11,12 +18,13 @@
         :platform="platform"
         :subscription-type="subscriptionType"
         :show-rate="false"
+        :truncate="!highlight"
         class="groupOptionItemBadge"
       />
       <!-- Row 2: description with top spacing -->
       <span
         v-if="description"
-        class="mt-1.5 w-full whitespace-pre-line [overflow-wrap:anywhere] text-left text-xs leading-relaxed text-gray-500 dark:text-gray-400 line-clamp-3"
+        class="groupOptionItemDescription mt-1.5 w-full whitespace-pre-line [overflow-wrap:anywhere] text-left text-xs leading-relaxed text-gray-500 dark:text-gray-400 line-clamp-3"
       >
         {{ description }}
       </span>
@@ -26,7 +34,7 @@
     <div class="flex shrink-0 items-center gap-2 pt-0.5">
       <div class="flex shrink-0 flex-col items-end gap-1">
         <!-- Rate pill (platform color) -->
-        <span v-if="rateMultiplier !== undefined" :class="['inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold', ratePillClass]">
+        <span v-if="rateMultiplier !== undefined" :class="['inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold', highlight ? 'groupOptionItemRate' : ratePillClass]">
           <template v-if="hasCustomRate">
             <span class="mr-1 line-through opacity-50">{{ rateMultiplier }}x</span>
             <span class="font-bold">{{ userRateMultiplier }}x</span>
@@ -46,7 +54,7 @@
       <!-- Checkmark -->
       <svg
         v-if="showCheckmark && selected"
-        class="h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400"
+        class="groupOptionItemCheck h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -81,12 +89,14 @@ interface Props {
   description?: string | null
   selected?: boolean
   showCheckmark?: boolean
+  highlight?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   subscriptionType: 'standard',
   selected: false,
   showCheckmark: true,
+  highlight: false,
   userRateMultiplier: null,
   peakRateEnabled: false
 })
@@ -142,5 +152,82 @@ const ratePillClass = computed(() => {
 /* Bold the group name inside GroupBadge when used in dropdown option */
 .groupOptionItemBadge :deep(span.truncate) {
   font-weight: 600;
+}
+
+.groupOptionItemHighlight {
+  --option-accent: #db2777;
+  --option-heading: #881337;
+  --option-description: #633747;
+  --option-border: #f9a8c9;
+  --option-badge: rgb(190 24 93 / 8%);
+  --option-rate-background: linear-gradient(110deg, #be185d, #a21caf);
+  --option-rate-color: #fff;
+  position: relative;
+  width: 100%;
+  padding: 10px 12px;
+  overflow: hidden;
+  border: 1px solid var(--option-border);
+  border-radius: 8px;
+  background: linear-gradient(110deg, #fecdd3, #f3ddfa);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.groupOptionItemHighlight::before {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--option-accent);
+  content: '';
+}
+
+.groupOptionItemHighlight:hover,
+.groupOptionItemHighlight.groupOptionItemSelected {
+  border-color: var(--option-accent);
+  box-shadow: inset 0 0 0 1px var(--option-accent);
+}
+
+.groupOptionItemHighlight .groupOptionItemBadge {
+  max-width: 100%;
+  padding-inline: 4px;
+  background: var(--option-badge);
+  color: var(--option-heading);
+  font-weight: 600;
+}
+
+.groupOptionItemHighlight .groupOptionItemDescription {
+  color: var(--option-description);
+}
+
+.groupOptionItemHighlight .groupOptionItemCheck {
+  color: var(--option-heading);
+}
+
+.groupOptionItemRate {
+  background: var(--option-rate-background);
+  color: var(--option-rate-color);
+  box-shadow: inset 0 0 0 1px var(--option-border);
+}
+
+:global(.dark .groupOptionItemHighlight) {
+  --option-heading: #fecdd3;
+  --option-description: #f5d5e2;
+  --option-border: #9d386a;
+  --option-badge: rgb(251 113 133 / 10%);
+  background: linear-gradient(110deg, #422334, #392038);
+}
+
+.groupOptionItemHighlight.groupOptionItemGold,
+:global(.dark .groupOptionItemHighlight.groupOptionItemGold) {
+  --option-accent: #d6aa46;
+  --option-heading: #f8d777;
+  --option-description: #e5d5af;
+  --option-border: #997428;
+  --option-badge: rgb(214 170 70 / 12%);
+  --option-rate-background: #302718;
+  --option-rate-color: #f8d777;
+  background: linear-gradient(110deg, #211f1a, #302718);
 }
 </style>

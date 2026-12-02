@@ -577,6 +577,7 @@
               <GroupOptionItem
                 :name="(option as unknown as GroupOption).label"
                 :platform="(option as unknown as GroupOption).platform"
+                :highlight="getKeyGroupProvider((option as unknown as GroupOption).platform, (option as unknown as GroupOption).label) === 'jailbreak'"
                 :subscription-type="(option as unknown as GroupOption).subscriptionType"
                 :rate-multiplier="(option as unknown as GroupOption).rate"
                 :user-rate-multiplier="(option as unknown as GroupOption).userRate"
@@ -1185,6 +1186,7 @@
             <GroupOptionItem
               :name="option.label"
               :platform="option.platform"
+              :highlight="getKeyGroupProvider(option.platform, option.label) === 'jailbreak'"
               :subscription-type="option.subscriptionType"
               :rate-multiplier="option.rate"
               :user-rate-multiplier="option.userRate"
