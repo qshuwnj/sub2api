@@ -120,12 +120,14 @@ export default {
     providers: {
       anthropic: 'Anthropic',
       openai: 'OpenAI',
+      jailbreak: '破甲分组',
       domestic: '国产模型',
       other: '其他'
     },
     providerHints: {
       anthropic: '选择 Anthropic / Claude 的可用分组',
       openai: '选择 OpenAI / GPT 的可用分组',
+      jailbreak: '选择破甲、无审查或零拒绝的可用分组',
       domestic: '包含 DeepSeek、Kimi、智谱 GLM、MiniMax',
       other: '包含 Gemini、Grok、Antigravity、OpenCode 和混合分组'
     },

@@ -588,7 +588,7 @@ describe('user KeysView column settings', () => {
 
     it('classifies all configured platforms and retains the complete table filter', async () => {
       const wrapper = await openCreate()
-      expect(wrapper.findAll('input[name="key-provider"]')).toHaveLength(4)
+      expect(wrapper.findAll('input[name="key-provider"]')).toHaveLength(5)
       expect(optionIds(wrapper)).toEqual([1])
       await chooseProvider(wrapper, 'openai')
       expect(optionIds(wrapper)).toEqual([2])
@@ -615,6 +615,49 @@ describe('user KeysView column settings', () => {
       await flushPromises()
       expect(keysAPI.create).toHaveBeenCalledOnce()
       expect(vi.mocked(keysAPI.create).mock.calls[0].slice(0, 2)).toEqual(['My key', 5])
+    })
+
+    it('collects named jailbreak groups across platforms without matching descriptions', async () => {
+      const specialGroups = [
+        { ...availableGroups[1], id: 21, name: 'GPT最强破甲【最新版】' },
+        { ...availableGroups[4], id: 22, name: '新deep破甲（猫）' },
+        { ...availableGroups[4], id: 23, name: 'deepseek自部署（无审查版本）满血' },
+        { ...availableGroups[3], id: 24, name: 'GLM-5.3LS自部署无审查-满血' },
+        { ...availableGroups[4], id: 25, name: 'DeepSeek去审查' },
+        { ...availableGroups[4], id: 26, name: 'DeepSeek零拒绝' },
+      ]
+      getAvailableGroups.mockResolvedValue([
+        ...availableGroups,
+        ...specialGroups,
+        { ...availableGroups[1], id: 27, name: 'GPT官key[推荐]', description: '禁止蒸馏 破甲!' },
+      ])
+      const wrapper = await openCreate()
+      await chooseProvider(wrapper, 'jailbreak')
+      expect(optionIds(wrapper)).toEqual([21, 22, 23, 24, 25, 26])
+      await groupSelect(wrapper).vm.$emit('update:modelValue', 22)
+      await wrapper.get('[data-tour="key-form-name"]').setValue('Jailbreak key')
+      vi.mocked(keysAPI.create).mockResolvedValue({ ...createApiKey(), group_id: 22 })
+      await wrapper.get('#key-form').trigger('submit')
+      await flushPromises()
+      expect(vi.mocked(keysAPI.create).mock.calls[0].slice(0, 2)).toEqual(['Jailbreak key', 22])
+
+      await wrapper.get('[data-tour="keys-create-btn"]').trigger('click')
+      await chooseProvider(wrapper, 'openai')
+      expect(optionIds(wrapper)).toEqual([2, 27])
+      await chooseProvider(wrapper, 'domestic')
+      expect(optionIds(wrapper)).toEqual([3, 4, 5, 6])
+      expect(groupSelect(wrapper).props('modelValue')).toBeNull()
+      await wrapper.get('[data-test="close-dialog"]').trigger('click')
+      await getButtonByText(wrapper, 'common.edit').trigger('click')
+      expect(optionIds(wrapper)).toHaveLength(19)
+    })
+
+    it('defaults to jailbreak when it is the only available category', async () => {
+      getAvailableGroups.mockResolvedValue([{ ...availableGroups[4], name: '新deep破甲（猫）' }])
+      const wrapper = await openCreate()
+      expect(wrapper.get<HTMLInputElement>('input[value="jailbreak"]').element.checked).toBe(true)
+      expect(wrapper.get<HTMLInputElement>('input[value="domestic"]').element.disabled).toBe(true)
+      expect(optionIds(wrapper)).toEqual([5])
     })
 
     it('defaults to a provider with available groups and disables empty categories', async () => {

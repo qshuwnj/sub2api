@@ -120,12 +120,14 @@ export default {
     providers: {
       anthropic: 'Anthropic',
       openai: 'OpenAI',
+      jailbreak: 'Jailbreak Groups',
       domestic: 'Chinese AI',
       other: 'Other'
     },
     providerHints: {
       anthropic: 'Choose an available Anthropic / Claude group',
       openai: 'Choose an available OpenAI / GPT group',
+      jailbreak: 'Choose an available jailbreak, uncensored or zero-refusal group',
       domestic: 'Includes DeepSeek, Kimi, Zhipu GLM and MiniMax',
       other: 'Includes Gemini, Grok, Antigravity, OpenCode and mixed groups'
     },
