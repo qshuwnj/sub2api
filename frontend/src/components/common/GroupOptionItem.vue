@@ -3,7 +3,8 @@
     class="flex min-w-0 flex-1 items-start justify-between gap-3"
     :class="highlight && [
       'groupOptionItemHighlight',
-      platform === 'openai' && 'groupOptionItemGold',
+      highlight === 'gold' && 'groupOptionItemGold',
+      highlight === 'violet' && 'groupOptionItemViolet',
       selected && 'groupOptionItemSelected'
     ]"
   >
@@ -89,7 +90,7 @@ interface Props {
   description?: string | null
   selected?: boolean
   showCheckmark?: boolean
-  highlight?: boolean
+  highlight?: 'rose' | 'gold' | 'violet' | false
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -155,20 +156,21 @@ const ratePillClass = computed(() => {
 }
 
 .groupOptionItemHighlight {
-  --option-accent: #db2777;
-  --option-heading: #881337;
-  --option-description: #633747;
-  --option-border: #f9a8c9;
+  --option-accent: #97248d;
+  --option-stripe: linear-gradient(#fb6284, #b459f0);
+  --option-heading: #811736;
+  --option-description: #594753;
+  --option-border: #ecaaba;
   --option-badge: rgb(190 24 93 / 8%);
-  --option-rate-background: linear-gradient(110deg, #be185d, #a21caf);
+  --option-rate-background: linear-gradient(100deg, #b72445, #97248d);
   --option-rate-color: #fff;
   position: relative;
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 11px 9px 13px;
   overflow: hidden;
   border: 1px solid var(--option-border);
   border-radius: 8px;
-  background: linear-gradient(110deg, #fecdd3, #f3ddfa);
+  background: linear-gradient(110deg, #ffc2c7 0%, #ffdae1 47%, #f2dbfb 100%);
   transition: border-color 150ms, box-shadow 150ms;
 }
 
@@ -179,7 +181,7 @@ const ratePillClass = computed(() => {
   left: 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--option-accent);
+  background: var(--option-stripe);
   content: '';
 }
 
@@ -208,7 +210,13 @@ const ratePillClass = computed(() => {
 .groupOptionItemRate {
   background: var(--option-rate-background);
   color: var(--option-rate-color);
-  box-shadow: inset 0 0 0 1px var(--option-border);
+}
+
+.groupOptionItemHighlight.groupOptionItemViolet {
+  --option-heading: #6c277d;
+  --option-border: #d8b9e9;
+  --option-rate-background: linear-gradient(100deg, #a52a68, #693ba7);
+  background: linear-gradient(110deg, #fbd0e4 0%, #f4d6f4 47%, #dec6ff 100%);
 }
 
 :global(.dark .groupOptionItemHighlight) {
@@ -219,15 +227,27 @@ const ratePillClass = computed(() => {
   background: linear-gradient(110deg, #422334, #392038);
 }
 
+:global(.dark .groupOptionItemHighlight.groupOptionItemViolet) {
+  --option-heading: #ead2fa;
+  --option-border: #87629d;
+  background: linear-gradient(110deg, #422334 0%, #392038 47%, #362448 100%);
+}
+
 .groupOptionItemHighlight.groupOptionItemGold,
 :global(.dark .groupOptionItemHighlight.groupOptionItemGold) {
-  --option-accent: #d6aa46;
-  --option-heading: #f8d777;
-  --option-description: #e5d5af;
-  --option-border: #997428;
+  --option-accent: #e4bd68;
+  --option-stripe: linear-gradient(#f4d889, #a97727);
+  --option-heading: #f2d27e;
+  --option-description: #c3b99f;
+  --option-border: #c99d45;
   --option-badge: rgb(214 170 70 / 12%);
-  --option-rate-background: #302718;
-  --option-rate-color: #f8d777;
-  background: linear-gradient(110deg, #211f1a, #302718);
+  --option-rate-background: linear-gradient(100deg, #3b2c17, #2b2418);
+  --option-rate-color: #f0cc72;
+  background: linear-gradient(112deg, #171717 0%, #242018 44%, #342817 100%);
+  box-shadow: inset 3px 0 0 #e4bd68, 0 0 0 1px rgb(226 185 85 / 13.3%);
+}
+
+.groupOptionItemGold .groupOptionItemRate {
+  box-shadow: inset 0 0 0 1px rgb(152 115 51 / 53.3%);
 }
 </style>

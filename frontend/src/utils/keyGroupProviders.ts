@@ -28,6 +28,23 @@ export function getKeyGroupProvider(platform: GroupPlatform, name = ''): KeyGrou
   return PROVIDER_BY_PLATFORM[platform] ?? 'other'
 }
 
+export function getKeyGroupHighlight(name: string): 'rose' | 'gold' | 'violet' | false {
+  // Highlight only the featured groups, independently of the broader provider category.
+  switch (name.normalize('NFKC').replace(/\s+/gu, '').toLowerCase()) {
+    case '新deep破甲(猫)':
+    case 'deepseek自部署破甲无审查版':
+    case 'deepseek自部署(无审查版本)满血':
+      return 'rose'
+    case 'gpt破甲满血过云审(推荐)':
+      return 'gold'
+    case 'gpt破甲超级黑化':
+    case 'gpt破甲满血超强版':
+      return 'violet'
+    default:
+      return false
+  }
+}
+
 // Collections use representative provider marks rather than an invented brand logo.
 export const KEY_GROUP_PROVIDER_ICONS: Record<KeyGroupProvider, GroupPlatform[]> = {
   anthropic: ['anthropic'],
