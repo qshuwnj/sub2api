@@ -34,6 +34,7 @@ export function getKeyGroupHighlight(name: string): 'rose' | 'gold' | 'violet' |
     case '新deep破甲(猫)':
     case 'deepseek自部署破甲无审查版':
     case 'deepseek自部署(无审查版本)满血':
+    case 'deepseek自部署无审查-秘书':
       return 'rose'
     case 'gpt破甲满血过云审(推荐)':
       return 'gold'
