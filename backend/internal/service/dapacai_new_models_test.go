@@ -155,7 +155,7 @@ func TestDapacaiImage26ForwardingAndReferenceFence(t *testing.T) {
 			svc.resolver = NewModelPricingResolver(nil, svc.billingService)
 			parsed, err := svc.ParseOpenAIImagesRequest(c, []byte(body))
 			require.NoError(t, err)
-			require.Equal(t, OpenAIImagesCapabilityAPIKey, parsed.RequiredCapability)
+			require.Equal(t, OpenAIImagesCapabilityNative, parsed.RequiredCapability)
 			account := dapacaiTestAccount()
 			if scenario == "old account" {
 				account.Credentials["base_url"] = "https://api.atlascloud.ai"
