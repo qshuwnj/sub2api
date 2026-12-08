@@ -267,6 +267,7 @@ var ProviderSet = wire.NewSet(
 	NewChannelMonitorUserHandler,
 	NewChannelMonitorV2Handler,
 	ProvideGatewayHandler,
+	ProvideVideoReferenceAssetHandler,
 	ProvideOpenAIGatewayHandler,
 	NewTotpHandler,
 	NewPasskeyHandler,
